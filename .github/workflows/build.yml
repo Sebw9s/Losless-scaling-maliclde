@@ -1,0 +1,25 @@
+name: Compilar APK
+on:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Descargar codigo
+        run: |
+          git clone https://github.com/FrankBarretta/LSFG-Android-Application.git app-src
+          git -C app-src checkout b84754199823615d32d65fe33ea59481dca88dcf
+          git clone --recurse-submodules -b release https://github.com/FrankBarretta/lsfg-vk-android.git lsfg-vk-android
+      - name: Instalar NDK y CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" "platforms;android-35"
+      - name: Compilar
+        working-directory: app-src
+        run: bash gradlew :app:assembleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lsfg-mali-apk
+          path: app-src/app/build/outputs/apk/release/*arm64*.apk
